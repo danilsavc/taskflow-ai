@@ -1,4 +1,5 @@
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import hash_password, verify_password
@@ -30,9 +31,13 @@ async def register_user(
     )
 
     db.add(new_user)
-    await db.commit()
-    await db.refresh(new_user)
+    try:
+        await db.commit()
+    except IntegrityError as error:
+        await db.rollback()
+        raise EmailAlreadyRegisteredError from error
 
+    await db.refresh(new_user)
     return new_user
 
 

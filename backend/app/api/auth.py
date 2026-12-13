@@ -6,7 +6,7 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import create_access_token
 from app.models.user import User
-from app.schemas.user import UserLogin, UserRegister
+from app.schemas.user import UserLogin, UserRead, UserRegister
 from app.services.auth_service import (
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
@@ -17,7 +17,7 @@ from app.services.auth_service import (
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
+@router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserRead)
 async def register_user_endpoint(
     user_data: UserRegister, db: AsyncSession = Depends(get_db)
 ):
@@ -33,11 +33,7 @@ async def register_user_endpoint(
             detail="Email already registered",
         )
 
-    return {
-        "id": new_user.id,
-        "email": new_user.email,
-        "created_at": new_user.created_at,
-    }
+    return new_user
 
 
 @router.post("/login")
@@ -59,7 +55,7 @@ async def login_user_endpoint(
         key="access_token",
         value=access_token,
         httponly=True,
-        secure=False,
+        secure=settings.cookie_secure,
         samesite="lax",
         max_age=settings.access_token_expire_minutes * 60,
         path="/",
@@ -72,19 +68,19 @@ async def login_user_endpoint(
     }
 
 
-@router.get("/me")
+@router.get("/me", response_model=UserRead)
 async def get_me(current_user: User = Depends(get_current_user)):
-    return {
-        "id": current_user.id,
-        "email": current_user.email,
-        "created_at": current_user.created_at,
-    }
+    return current_user
 
 
 @router.post("/logout")
 async def logout_user(response: Response):
     response.delete_cookie(
-        key="access_token", httponly=True, secure=False, samesite="lax", path="/"
+        key="access_token",
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        path="/",
     )
 
     return {"message": "Logout successful"}
