@@ -125,7 +125,8 @@ npm run dev
 Frontend URL: http://localhost:3000
 
 ## Quality Checks
-
+Tests require a separate PostgreSQL database configured
+through the TEST_DATABASE_URL environment variable.
 ### Backend
 
 From the project root:
@@ -158,15 +159,27 @@ GitHub Actions automatically runs backend and frontend checks on every push and 
 
 Currently implemented:
 
-- Initial project structure
-- FastAPI backend
+### Backend
+- FastAPI application structure
 - PostgreSQL database connection
 - Asynchronous SQLAlchemy engine and sessions
 - Alembic database migrations
-- User registration schemas
+- User registration and login
+- Email normalization
 - Password hashing and verification
-- Health and database readiness endpoints
-- Backend tests
+- JWT-based authentication using HttpOnly cookies
+- User logout and session validation
+- Protected endpoint for retrieving the current user
+- Authentication dependencies and services
+- Automated tests with an isolated PostgreSQL test database
 - Ruff code quality checks
-- Frontend application setup
+
+### Frontend
+- Next.js application setup
+- TypeScript configuration
+- Tailwind CSS
+- ESLint and Prettier
+
+### Infrastructure
+- Docker Compose configuration
 - GitHub Actions CI workflow

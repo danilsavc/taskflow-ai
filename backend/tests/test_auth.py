@@ -1,4 +1,8 @@
+from datetime import datetime, timedelta, timezone
+
+import jwt
 import pytest
+from app.core.config import settings
 from app.models.user import User
 from sqlalchemy import select
 
@@ -179,3 +183,58 @@ async def test_password_is_hashed(client, db_session):
 
     assert user.password_hash != "password123"
     assert user.password_hash.startswith("$argon2")
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_login_with_different_email_case(client):
+    register_response = await client.post(
+        "/auth/register",
+        json={
+            "email": "Mixed@Case.com",
+            "password": "password123",
+        },
+    )
+
+    assert register_response.status_code == 201
+
+    login_response = await client.post(
+        "/auth/login",
+        json={
+            "email": "MIXED@CASE.COM",
+            "password": "password123",
+        },
+    )
+
+    assert login_response.status_code == 200
+    assert login_response.json()["email"] == "mixed@case.com"
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_expired_session(client):
+    register_response = await client.post(
+        "/auth/register",
+        json={
+            "email": "expired@example.com",
+            "password": "password123",
+        },
+    )
+
+    assert register_response.status_code == 201
+
+    user_id = register_response.json()["id"]
+
+    expired_token = jwt.encode(
+        {
+            "sub": str(user_id),
+            "exp": datetime.now(timezone.utc) - timedelta(minutes=1),
+        },
+        settings.secret_key,
+        algorithm=settings.algorithm,
+    )
+
+    client.cookies.set("access_token", expired_token)
+
+    response = await client.get("/auth/me")
+
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid or expired token"}
