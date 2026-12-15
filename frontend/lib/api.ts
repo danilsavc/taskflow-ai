@@ -6,6 +6,13 @@ if (!API_URL) {
 
 type ApiFetchOptions = RequestInit;
 
+export class ApiError extends Error {
+  constructor(public status: number) {
+    super(`Api error: ${status}`);
+    this.name = "ApiError";
+  }
+}
+
 export async function apiFetch<T>(
   path: string,
   options: ApiFetchOptions = {},
@@ -18,7 +25,7 @@ export async function apiFetch<T>(
   });
 
   if (!response.ok) {
-    throw new Error(`API error: ${response.status}`);
+    throw new ApiError(response.status);
   }
 
   return (await response.json()) as T;
