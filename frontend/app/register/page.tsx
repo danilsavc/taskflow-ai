@@ -22,6 +22,7 @@ export default function RegisterPage() {
   async function onSubmit(data: RegisterData) {
     setServerError(null);
     setSuccessMessage(null);
+
     try {
       await registerUser(data);
 
