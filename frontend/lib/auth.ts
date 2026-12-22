@@ -24,3 +24,17 @@ export async function registerUser(data: unknown) {
 export async function loginUser(data: unknown) {
   return authenticate("/auth/login", loginSchema, data);
 }
+
+export async function getCurrentUser() {
+  const response = await apiFetch("/auth/me", {
+    method: "GET",
+  });
+
+  return userSchema.parse(response);
+}
+
+export async function logoutUser() {
+  await apiFetch("/auth/logout", {
+    method: "POST",
+  });
+}

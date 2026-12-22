@@ -98,7 +98,8 @@ async def test_login_success(client):
     )
 
     assert response.status_code == 200
-    assert response.json()["message"] == "Login successful"
+    assert response.json()["id"] > 0
+    assert response.json()["email"] == "success@example.com"
 
     cookie = response.headers["set-cookie"]
 

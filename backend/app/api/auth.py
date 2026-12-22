@@ -36,7 +36,7 @@ async def register_user_endpoint(
     return new_user
 
 
-@router.post("/login")
+@router.post("/login", response_model=UserRead)
 async def login_user_endpoint(
     user_data: UserLogin, response: Response, db: AsyncSession = Depends(get_db)
 ):
@@ -61,11 +61,7 @@ async def login_user_endpoint(
         path="/",
     )
 
-    return {
-        "message": "Login successful",
-        "user_id": user.id,
-        "email": user.email,
-    }
+    return user
 
 
 @router.get("/me", response_model=UserRead)

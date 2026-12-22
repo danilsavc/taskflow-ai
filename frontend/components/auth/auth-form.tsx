@@ -2,13 +2,9 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {
-  type LoginData,
-  loginSchema,
-  type RegisterData,
-  registerSchema,
-} from "@/lib/schemas/auth";
+import { type LoginData, loginSchema, registerSchema } from "@/lib/schemas/auth";
 import { loginUser, registerUser } from "@/lib/auth";
 import { ApiError } from "@/lib/api";
 
@@ -30,6 +26,8 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+  const router = useRouter();
+
   async function onSubmit(data: LoginData) {
     setServerError(null);
     setSuccessMessage(null);
@@ -37,12 +35,13 @@ export default function AuthForm({ mode }: AuthFormProps) {
     try {
       if (mode === "login") {
         await loginUser(data);
-        setSuccessMessage("Вход успешен");
+        router.push("/dashboard");
       } else {
         await registerUser(data);
         setSuccessMessage("Аккаунт успешно создан");
       }
     } catch (error) {
+      console.error("Auth error:", error);
       if (error instanceof ApiError) {
         if (mode === "login" && error.status === 401) {
           setServerError("Неправильный пароль или email");
