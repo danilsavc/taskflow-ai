@@ -1,0 +1,240 @@
+[1mdiff --git a/README.md b/README.md[m
+[1mindex f771a79..8765d4b 100644[m
+[1m--- a/README.md[m
+[1m+++ b/README.md[m
+[36m@@ -1,30 +1,35 @@[m
+[31m-[m
+ # TaskFlow AI[m
+ [m
+[31m-TaskFlow AI is a full-stack task and project management application.[m
+[32m+[m[32mTaskFlow AI is a full-stack task and project management application designed to help users organize workspaces, projects, and tasks.[m
+ [m
+ ## Tech Stack[m
+ [m
+ ### Frontend[m
+[31m-- Next.js[m
+[31m-- React[m
+[32m+[m
+[32m+[m[32m- Next.js 16[m
+[32m+[m[32m- React 19[m
+ - TypeScript[m
+ - Tailwind CSS[m
+[32m+[m[32m- TanStack Query[m
+[32m+[m[32m- React Hook Form[m
+[32m+[m[32m- Zod[m
+ - ESLint[m
+ - Prettier[m
+ [m
+ ### Backend[m
+[32m+[m
+ - Python 3.12[m
+ - FastAPI[m
+ - SQLAlchemy (async)[m
+ - Alembic[m
+[31m-- PostgreSQL[m
+[32m+[m[32m- PostgreSQL 16[m
+ - asyncpg[m
+ - Pydantic[m
+ - Ruff[m
+ - Pytest[m
+ [m
+ ### Infrastructure[m
+[32m+[m
+ - Docker Compose[m
+ - GitHub Actions[m
+ [m
+[36m@@ -36,14 +41,21 @@[m [mtaskflow-ai/[m
+ │   └── workflows/[m
+ ├── backend/[m
+ │   ├── app/[m
+[31m-│   ├── migration/[m
+[32m+[m[32m│   ├── migrations/[m
+ │   ├── tests/[m
+ │   ├── .env.example[m
+ │   ├── requirements.txt[m
+ │   └── alembic.ini[m
+ ├── frontend/[m
+[32m+[m[32m│   ├── app/[m
+[32m+[m[32m│   ├── components/[m
+[32m+[m[32m│   ├── lib/[m
+[32m+[m[32m│   ├── .env.example[m
+[32m+[m[32m│   └── package.json[m
+ ├── docs/[m
+[31m-│   └── diagrams/[m
+[32m+[m[32m│   ├── adr/[m
+[32m+[m[32m│   ├── diagrams/[m
+[32m+[m[32m│   └── permissions.md[m
+ ├── docker-compose.yml[m
+ └── README.md[m
+ ```[m
+[36m@@ -69,16 +81,23 @@[m [mcd taskflow-ai[m
+ [m
+ ### 2. Start PostgreSQL[m
+ [m
+[32m+[m[32mStart the PostgreSQL container:[m
+[32m+[m
+ ```bash[m
+ docker compose up -d[m
+ ```[m
+ [m
+ ### 3. Configure the backend[m
+ [m
+[31m-From the project root, create and activate a virtual environment:[m
+[32m+[m[32mFrom the project root, create a virtual environment:[m
+ [m
+ ```powershell[m
+ python -m venv .venv[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mActivate it:[m
+[32m+[m
+[32m+[m[32m```powershell[m
+ .venv\Scripts\Activate.ps1[m
+ ```[m
+ [m
+[36m@@ -88,7 +107,9 @@[m [mInstall backend dependencies:[m
+ pip install -r backend/requirements.txt[m
+ ```[m
+ [m
+[31m-Create a `.env` file inside `backend/` using `.env.example` as a template.[m
+[32m+[m[32mCreate a `.env` file inside the `backend/` directory using `.env.example` as a template.[m
+[32m+[m
+[32m+[m[32mConfigure the required environment variables before starting the backend.[m
+ [m
+ ### 4. Run database migrations[m
+ [m
+[36m@@ -115,18 +136,56 @@[m [mBackend URLs:[m
+ [m
+ ### 6. Configure and start the frontend[m
+ [m
+[31m-From the `frontend/` directory:[m
+[32m+[m[32mFrom the `frontend/` directory, install dependencies:[m
+ [m
+[31m-```bash[m
+[32m+[m[32m```powershell[m
+ npm install[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mCreate a `.env.local` file using `.env.example` as a template:[m
+[32m+[m
+[32m+[m[32m```powershell[m
+[32m+[m[32mCopy-Item .env.example .env.local[m
+[32m+[m[32m```[m
+[32m+[m
+[32m+[m[32mThe frontend environment variables:[m
+[32m+[m
+[32m+[m[32m- `NEXT_PUBLIC_API_URL` — backend API URL used by the browser.[m
+[32m+[m[32m- `BACKEND_INTERNAL_URL` — backend API URL used by the Next.js server.[m
+[32m+[m
+[32m+[m[32mStart the frontend development server:[m
+[32m+[m
+[32m+[m[32m```powershell[m
+ npm run dev[m
+ ```[m
+ [m
+ Frontend URL: http://localhost:3000[m
+ [m
+[32m+[m[32m## Authentication[m
+[32m+[m
+[32m+[m[32mThe application currently supports:[m
+[32m+[m
+[32m+[m[32m- User registration[m
+[32m+[m[32m- User login[m
+[32m+[m[32m- User logout[m
+[32m+[m[32m- JWT authentication using HttpOnly cookies[m
+[32m+[m[32m- Server-side authentication checks[m
+[32m+[m[32m- Protected dashboard access[m
+[32m+[m
+[32m+[m[32mAvailable pages:[m
+[32m+[m
+[32m+[m[32m| Route        | Description              |[m
+[32m+[m[32m| ------------ | ------------------------ |[m
+[32m+[m[32m| `/register`  | User registration        |[m
+[32m+[m[32m| `/login`     | User login               |[m
+[32m+[m[32m| `/dashboard` | Protected user dashboard |[m
+[32m+[m
+[32m+[m[32mUsers who are not authenticated are redirected to the login page when accessing the dashboard.[m
+[32m+[m
+ ## Quality Checks[m
+[31m-Tests require a separate PostgreSQL database configured[m
+[31m-through the TEST_DATABASE_URL environment variable.[m
+[32m+[m
+[32m+[m[32mBackend tests require a separate PostgreSQL test database configured through the `TEST_DATABASE_URL` environment variable.[m
+[32m+[m
+ ### Backend[m
+ [m
+ From the project root:[m
+[36m@@ -145,7 +204,7 @@[m [mpython -m pytest -v[m
+ [m
+ From the `frontend/` directory:[m
+ [m
+[31m-```bash[m
+[32m+[m[32m```powershell[m
+ npm run lint[m
+ npx prettier --check .[m
+ npm run build[m
+[36m@@ -155,11 +214,20 @@[m [mnpm run build[m
+ [m
+ GitHub Actions automatically runs backend and frontend checks on every push and pull request.[m
+ [m
+[32m+[m[32mThe CI workflow includes:[m
+[32m+[m
+[32m+[m[32m- Backend linting with Ruff[m
+[32m+[m[32m- Backend tests with PostgreSQL[m
+[32m+[m[32m- Frontend linting with ESLint[m
+[32m+[m[32m- Frontend formatting checks with Prettier[m
+[32m+[m[32m- Frontend production build[m
+[32m+[m
+ ## Project Status[m
+ [m
+ Currently implemented:[m
+ [m
+ ### Backend[m
+[32m+[m
+ - FastAPI application structure[m
+ - PostgreSQL database connection[m
+ - Asynchronous SQLAlchemy engine and sessions[m
+[36m@@ -175,11 +243,43 @@[m [mCurrently implemented:[m
+ - Ruff code quality checks[m
+ [m
+ ### Frontend[m
+[32m+[m
+ - Next.js application setup[m
+ - TypeScript configuration[m
+ - Tailwind CSS[m
+ - ESLint and Prettier[m
+[32m+[m[32m- Shared authentication form for login and registration[m
+[32m+[m[32m- API client with centralized error handling[m
+[32m+[m[32m- Zod request and response validation[m
+[32m+[m[32m- Server-side authentication checks[m
+[32m+[m[32m- Protected dashboard page[m
+[32m+[m[32m- Logout functionality[m
+ [m
+ ### Infrastructure[m
+[32m+[m
+ - Docker Compose configuration[m
+ - GitHub Actions CI workflow[m
+[32m+[m[32m- Git attributes for consistent line endings[m
+[32m+[m
+[32m+[m[32m## Architecture[m
+[32m+[m
+[32m+[m[32mTaskFlow AI follows a Modular Monolith architecture.[m
+[32m+[m
+[32m+[m[32mThe frontend and backend are separate applications:[m
+[32m+[m
+[32m+[m[32m- Next.js handles the user interface and server-side rendering.[m
+[32m+[m[32m- FastAPI provides the REST API and application logic.[m
+[32m+[m[32m- PostgreSQL stores application data.[m
+[32m+[m
+[32m+[m[32mArchitecture decisions are documented in the `docs/adr/` directory.[m
+[32m+[m
+[32m+[m[32m## Future Development[m
+[32m+[m
+[32m+[m[32mPlanned features include:[m
+[32m+[m
+[32m+[m[32m- Workspaces and workspace memberships[m
+[32m+[m[32m- Role-based access control (RBAC)[m
+[32m+[m[32m- Projects and task management[m
+[32m+[m[32m- Task assignment and status tracking[m
+[32m+[m[32m- Collaboration features[m
+[32m+[m[32m- Additional security improvements[m
