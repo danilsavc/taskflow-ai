@@ -1,9 +1,3 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-if (!API_URL) {
-  throw new Error("NEXT_PUBLIC_API_URL is not defined");
-}
-
 type ApiFetchOptions = RequestInit;
 
 export class ApiError extends Error {
@@ -17,6 +11,12 @@ export async function apiFetch<T>(
   path: string,
   options: ApiFetchOptions = {},
 ): Promise<T> {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+  if (!API_URL) {
+    throw new Error("NEXT_PUBLIC_API_URL is not defined");
+  }
+
   const url = `${API_URL}${path}`;
 
   const response = await fetch(url, {
