@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { type LoginData, loginSchema, registerSchema } from "@/lib/schemas/auth";
@@ -56,33 +57,88 @@ export default function AuthForm({ mode }: AuthFormProps) {
     }
   }
 
+  const styles = {
+    input:
+      "w-full rounded-lg border border-gray-400 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100",
+    label: "block text-base font-bold mb-1",
+    button:
+      "w-full text-center text-white text-base font-bold bg-indigo-700 p-3 rounded-xl hover:bg-indigo-800 active:bg-indigo-900 disabled:opacity-50 transition-colors",
+    error: "mt-1 mb-1 text-sm text-red-500",
+    success: "mt-2 text-sm text-green-600",
+  };
+
   return (
-    <main>
-      <h1>{mode === "login" ? "Авторизация" : "Создать аккаунт"}</h1>
-
-      {serverError && <p>{serverError}</p>}
-      {successMessage && <p>{successMessage}</p>}
-
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div>
-          <label htmlFor="email">Email</label>
-          <input type="email" id="email" {...register("email")} />
-          {errors.email && <p>{errors.email.message}</p>}
+    <section>
+      <div className="flex min-h-screen w-full flex-col bg-white p-6 md:min-h-0 md:max-w-md md:rounded-xl md:shadow-md">
+        <div className="text-left mb-6 space-y-1">
+          <h1 className="text-2xl text-black font-bold">
+            {mode === "login" ? "Sign in" : "Create account"}
+          </h1>
+          <h2 className="text-base text-gray-600 font-medium">
+            {mode === "login"
+              ? "Plan the work. Ship it together"
+              : "Use your email and choose a password"}
+          </h2>
         </div>
 
-        <div>
-          <label htmlFor="password">Password</label>
-          <input type="password" id="password" {...register("password")} />
-          {errors.password && <p>{errors.password.message}</p>}
+        {serverError && <p className={styles.error}>{serverError}</p>}
+        {successMessage && <p className={styles.success}>{successMessage}</p>}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 text-black">
+          <div>
+            <label htmlFor="email" className={styles.label}>
+              Email
+            </label>
+            <input
+              type="email"
+              id="email"
+              placeholder="you@example.com"
+              {...register("email")}
+              className={styles.input}
+            />
+            <p className={styles.error}>{errors.email?.message || " "}</p>
+          </div>
+
+          <div>
+            <label htmlFor="password" className={styles.label}>
+              Password
+            </label>
+            <input
+              type="password"
+              id="password"
+              placeholder="At least 8 characters"
+              {...register("password")}
+              className={styles.input}
+            />
+            <p className={styles.error}>{errors.password?.message || " "}</p>
+          </div>
+          <button type="submit" disabled={isSubmitting} className={styles.button}>
+            {isSubmitting
+              ? "Загрузка..."
+              : mode === "login"
+                ? "Sign in"
+                : "Create account"}
+          </button>
+        </form>
+
+        <div className="mt-auto text-center text-base text-gray-600 font-medium pt-4 pb-4 md:pb-0">
+          {mode === "login" ? (
+            <>
+              No account yet?
+              <Link href="/register" className="text-indigo-700 hover:underline ml-2">
+                Create one
+              </Link>
+            </>
+          ) : (
+            <>
+              Already have an account?
+              <Link href="/login" className="text-indigo-700 hover:underline ml-2">
+                Sign in
+              </Link>
+            </>
+          )}
         </div>
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting
-            ? "Загрузка..."
-            : mode === "login"
-              ? "Войти"
-              : "Зарегистрироваться"}
-        </button>
-      </form>
-    </main>
+      </div>
+    </section>
   );
 }
